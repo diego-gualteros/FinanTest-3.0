@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Panel de Administración</h2>
+
+<div>
+    <p>Total usuarios: {{ stats.total }}</p>
+    <p>Staff: {{ stats.staff }}</p>
+    <p>Superusuarios: {{ stats.superusers }}</p>
+    <p>Activos: {{ stats.activos }}</p>
+</div>
+
+<form method="GET">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar...">
+    <select name="filter">
+        <option value="all" {% if filter_by == 'all' %}selected{% endif %}>Todos</option>
+        <option value="staff" {% if filter_by == 'staff' %}selected{% endif %}>Staff</option>
+        <option value="superuser" {% if filter_by == 'superuser' %}selected{% endif %}>Superusuarios</option>
+        <option value="active" {% if filter_by == 'active' %}selected{% endif %}>Activos</option>
+    </select>
+    <button type="submit">Filtrar</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Staff</th>
+            <th>Superusuario</th>
+            <th>Activo</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in page_obj %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.is_staff }}</td>
+            <td>{{ u.is_superuser }}</td>
+            <td>{{ u.is_active }}</td>
+            <td>
+                <a href="{% url 'edit_user' u.id %}">Editar</a>
+                <form action="{% url 'delete_user' u.id %}" method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No se encontraron usuarios</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+    {% endif %}
+
+    <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+    {% endif %}
+</div>
+
+<a href="{% url 'export_users_csv' %}">Exportar usuarios a CSV</a>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="center-card login-form">
+
+    <div class="logo-container">
+        <img src="{% static '/logo+titulo.png' %}" alt="Logo de la empresa">
+    </div>
+    <h2>Contraseña actualizada</h2>
+    <p>Tu contraseña fue cambiada exitosamente.</p>
+
+    <div class="auth-links">
+        <a href="{% url 'home' %}">Ir al inicio</a>
+    </div>
+</div>
+{% endblock %}

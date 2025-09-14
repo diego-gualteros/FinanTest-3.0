@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="center-card login-form">
+
+    <div class="back-to-home">
+        <a href="{% url 'home' %}" class="btn-back-home">← Volver al inicio</a>
+    </div>
+
+    <div class="logo-container">
+        <img src="{% static '/logo+titulo.png' %}" alt="Logo de la empresa">
+    </div>
+    <h2>Recuperar Contraseña</h2>
+    <p>Ingresa tu correo electrónico para enviarte un enlace de recuperación.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Enviar</button>
+    </form>
+
+</div>
+{% endblock %}

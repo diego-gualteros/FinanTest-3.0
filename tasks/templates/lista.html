@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="center-card">
+    <div class="logo-container">
+        <img src="{% static '/logo+titulo.png' %}" alt="Logo Finantest">
+    </div>
+
+    <h2>Listado de elementos</h2>
+
+    {% if tareas %}
+        <ul>
+            {% for tarea in tareas %}
+                <li>{{ tarea.titulo }} - {{ tarea.descripcion }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No hay tareas registradas.</p>
+    {% endif %}
+</div>
+{% endblock %}

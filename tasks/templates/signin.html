@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="center-card login-form">
+
+    <div class="back-to-home">
+        <a href="{% url 'home' %}" class="btn-back-home">← Volver al inicio</a>
+    </div>
+
+    <div class="logo-container">
+        <img src="{% static 'logo+titulo.png' %}" alt="Logo de la empresa">
+    </div>
+    <h2>Iniciar Sesión</h2>
+
+    {% if error %}
+        <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Entrar</button>
+    </form>
+
+    <div class="auth-links">
+        <a href="{% url 'signup' %}">¿No tienes cuenta? Regístrate aquí</a>
+    </div>
+</div>
+{% endblock %}

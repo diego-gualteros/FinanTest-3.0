@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="center-card">
+    <div class="logo-container">
+        <img src="{% static '/logo+titulo.png' %}" alt="Logo de FinanTest">
+    </div>
+
+    <h2>Verifica tu correo electrónico</h2>
+    <p>
+        Hemos enviado un código de 6 dígitos a tu correo electrónico.  
+        Ingresa el código a continuación para completar tu registro.
+    </p>
+
+    {% if error %}
+        <p style="color: #ff4d4d;">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" class="verification-form">
+        {% csrf_token %}
+        <div class="code-input-group">
+            {% for i in "123456" %}
+            <input type="text" maxlength="1" required>
+            {% endfor %}
+        </div>
+        <input type="hidden" name="token" id="token-input">
+        <button type="submit" class="btn btn-primary" style="margin-top: 15px;">Verificar Código</button>
+    </form>
+
+    <div style="margin-top: 20px;">
+        ¿No recibiste el código? <a href="#" style="color: #007bff;">Reenviar</a>
+    </div>
+</div>
+
+<style>
+    .center-card {
+        max-width: 450px;
+        margin: 50px auto;
+        padding: 40px;
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    .code-input-group {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .code-input-group input {
+        width: 45px;
+        height: 50px;
+        font-size: 20px;
+        text-align: center;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        background-color: #f9f9f9;
+    }
+</style>
+
+<script>
+    const inputs = document.querySelectorAll('.code-input-group input');
+    inputs.forEach((input, index) => {
+        input.addEventListener('input', () => {
+            if (input.value.length === 1 && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+        });
+    });
+
+    document.querySelector('form').addEventListener('submit', function (e) {
+        const token = Array.from(inputs).map(input => input.value).join('');
+        document.getElementById('token-input').value = token;
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="center-card">
+    <div class="logo-container">
+        <img src="{% static '/logo+titulo.png' %}" alt="Logo de la empresa">
+    </div>
+    <p>
+        Compara las mejores ofertas de préstamos bancarios en Colombia, esto es una BETA, no es nuestro resultado final.
+        <br>Puede que el producto final sea diferente.
+    </p>
+</div>
+
+<!-- Botones de acción -->
+<div class="auth-bar">
+    <a href="{% url 'signin' %}" class="btn btn-primary">Iniciar Sesión</a>
+    <a href="{% url 'signup' %}" class="btn btn-secondary">Registrarse</a>
+</div>
+
+<!-- Sección informativa -->
+<div class="info-section">
+    <h2>¿Qué es Finantest?</h2>
+    <p>
+        Finantest es una herramienta en línea que te permite simular y comparar las tasas de interés de préstamos bancarios
+        en Colombia. Nuestro objetivo es ayudarte a tomar decisiones financieras más informadas de forma gratuita y sencilla.
+    </p>
+
+    <h3>¿Cómo funciona?</h3>
+    <ul>
+        <li>Selecciona el banco de tu interés.</li>
+        <li>Ingresa el monto y plazo del préstamo.</li>
+        <li>Compara los intereses y elige la opción que más te conviene.</li>
+    </ul>
+
+    <p><em>Esta es una versión BETA. Algunos datos o resultados pueden no ser definitivos.</em></p>
+</div>
+{% endblock %}

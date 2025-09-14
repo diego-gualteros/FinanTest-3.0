@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Confirmar eliminación</title></head>
+<body>
+  <h1>Eliminar {{ user_obj.username }}</h1>
+  <p>¿Estás seguro? Esta acción es irreversible.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Sí, eliminar</button>
+    <a href="{% url 'admin_panel' %}">Cancelar</a>
+  </form>
+</body>
+</html>

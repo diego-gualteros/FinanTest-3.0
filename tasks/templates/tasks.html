@@ -1,0 +1,1426 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+        /* Reset y configuración base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Estilos para el header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header-content {
+            margin-bottom: 15px;
+        }
+
+        .logo-container img {
+            max-width: 200px;
+            height: auto;
+        }
+
+        .header p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #555;
+            margin: 15px 0;
+        }
+
+        /* Información del usuario */
+        .user-info {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-info.show {
+            display: flex;
+        }
+
+        /* Navegación por pestañas */
+        .nav-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin: 2px;
+        }
+
+        .nav-tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Contenido de pestañas */
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Formularios */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            font-size: 12px;
+            margin-top: 5px;
+            min-height: 16px;
+        }
+
+        /* Selección de bancos */
+        .bank-selection {
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .bank-selection label {
+            display: block;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .bank-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .bank-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .bank-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .bank-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .bank-item label {
+            font-weight: 500;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        /* Botones */
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Loading spinner */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Sección de resultados */
+        .results-section {
+            display: none;
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-section.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-section h3, .results-section h4, .results-section h5 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* Tabla de comparación */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .comparison-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .comparison-table th {
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+            cursor: pointer;
+        }
+
+        .comparison-table .best-option {
+            background: rgba(40, 167, 69, 0.1);
+            border-left: 4px solid #28a745;
+        }
+
+        /* Tabla de amortización */
+        .amortization-table {
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Formularios de autenticación */
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .login-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .auth-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .auth-links a:hover {
+            color: #5a67d8;
+            text-decoration: underline;
+        }
+
+        /* Historial */
+        .history-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .history-item h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .history-item p {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .history-item .btn {
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                margin-bottom: 5px;
+            }
+
+            .bank-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .comparison-table {
+                font-size: 14px;
+            }
+
+            .comparison-table th, .comparison-table td {
+                padding: 10px 8px;
+            }
+        }
+
+        /* Efectos adicionales */
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .form-group input:invalid {
+            border-color: #e53e3e;
+        }
+
+        .form-group input:valid {
+            border-color: #28a745;
+        }
+
+        /* Tooltips y ayuda */
+        .help-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .help-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .logout-button {
+    background-color: #c0392b;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.logout-button:hover {
+    background-color: #e74c3c;
+}
+
+    </style>
+
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo-container">
+                      <img src="{% static '/logo+titulo.png' %}" alt="Logo de la empresa">
+                </div>
+                {% if user.is_authenticated %}
+                    <strong>Bienvenido, {{ user.username }}</strong>
+                {% endif %}
+                <br> <br>
+
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button">Cerrar Sesión</button>
+                </form>
+                     
+                        <br><br>
+                        
+            </div>
+            <p>Compara las mejores ofertas de préstamos bancarios en Colombia, esto es una BETA no es nuestro resultado final. <br> Puede que el producto final sea diferente.</p>
+        </div>
+
+
+        <div class="nav-tabs">
+         
+            <button class="nav-tab active" onclick="showTab('simulator')">Simulador</button>
+            <button class="nav-tab" onclick="showTab('history')">Historial</button>
+        </div>
+        <!-- Simulador Tab -->
+        <div id="simulator" class="tab-content active">
+            <h2>Simulación de Préstamo</h2>
+            <form id="loanForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="amount">Monto del Préstamo (COP)</label>
+                        <input type="number" id="amount" min="100000" max="500000000" step="10000" required>
+                        <div class="error-message" id="amountError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="term">Plazo (meses)</label>
+                        <input type="number" id="term" min="6" max="360" required>
+                        <div class="error-message" id="termError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loanType">Tipo de Préstamo</label>
+                        <select id="loanType" required>
+                            <option value="">Seleccione...</option>
+                            <option value="personal">Préstamo Personal</option>
+                            <option value="home">Préstamo Hipotecario</option>
+                            <option value="car">Préstamo Vehicular</option>
+                            <option value="business">Préstamo Empresarial</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="income">Ingresos Mensuales (COP)</label>
+                        <input type="number" id="income" min="1000000" step="100000" required>
+                        <div class="error-message" id="incomeError"></div>
+                    </div>
+                </div>
+
+                <div class="bank-selection">
+                    <label><strong>Seleccione los bancos a comparar:</strong></label>
+                    <div class="bank-grid">
+                        <div class="bank-item">
+                            <input type="checkbox" id="bancolombia" value="bancolombia" checked>
+                            <label for="bancolombia">Bancolombia</label>
+                        </div>
+                        <div class="bank-item">
+                            <input type="checkbox" id="bbva" value="bbva" checked>
+                            <label for="bbva">BBVA</label>
+                        </div>
+                        <div class="bank-item">
+                            <input type="checkbox" id="davivienda" value="davivienda" checked>
+                            <label for="davivienda">Davivienda</label>
+                        </div>
+                        <div class="bank-item">
+                            <input type="checkbox" id="colpatria" value="colpatria">
+                            <label for="colpatria">Colpatria</label>
+                        </div>
+                        <div class="bank-item">
+                            <input type="checkbox" id="avcillas" value="avcillas">
+                            <label for="avcillas">Av Villas</label>
+                        </div>
+                        <div class="bank-item">
+                            <input type="checkbox" id="popular" value="popular">
+                            <label for="popular">Banco Popular</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">Simular Préstamo</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">Limpiar</button>
+                </div>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Calculando simulaciones...</p>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <h3>Resultados de la Simulación</h3>
+                <div id="comparisonResults"></div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="exportToPDF()">Exportar PDF</button>
+                    <button class="btn btn-secondary" onclick="sendByEmail()">Enviar por Email</button>
+                </div>
+                
+                <div id="amortizationSection" style="margin-top: 30px;">
+                    <h4>Tabla de Amortización</h4>
+                    <div id="amortizationTable"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history" class="tab-content">
+            <h2>Historial de Simulaciones</h2>
+            <div id="historyContent">
+                <p>Debe iniciar sesión para ver su historial de simulaciones.</p>
+            </div>
+        </div>
+
+        <!-- Login Tab -->
+        <div id="login" class="tab-content">
+            <h2>Iniciar Sesión</h2>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="loginEmail">Correo Electrónico</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Iniciar Sesión</button>
+            </form>
+            
+            <div class="auth-links">
+                <a href="#" onclick="showTab('register')">¿No tienes cuenta? Regístrate</a>
+            </div>
+        </div>
+
+        <!-- Register Tab -->
+        <div id="register" class="tab-content">
+            <h2>Crear Cuenta</h2>
+            <form id="registerForm" class="login-form">
+                <div class="form-group">
+                    <label for="registerName">Nombre Completo</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerEmail">Correo Electrónico</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerPassword">Contraseña</label>
+                    <input type="password" id="registerPassword" required minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Confirmar Contraseña</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Crear Cuenta</button>
+            </form>
+            
+            <div class="auth-links">
+                <a href="#" onclick="showTab('login')">¿Ya tienes cuenta? Inicia sesión</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de simulación de bancos
+        const bankData = {
+            bancolombia: {
+                name: 'Bancolombia',
+                rates: {
+                    personal: 0.24,
+                    home: 0.12,
+                    car: 0.18,
+                    business: 0.20
+                },
+                fees: {
+                    processing: 0.02,
+                    insurance: 0.005
+                }
+            },
+            bbva: {
+                name: 'BBVA',
+                rates: {
+                    personal: 0.22,
+                    home: 0.11,
+                    car: 0.16,
+                    business: 0.19
+                },
+                fees: {
+                    processing: 0.015,
+                    insurance: 0.004
+                }
+            },
+            davivienda: {
+                name: 'Davivienda',
+                rates: {
+                    personal: 0.25,
+                    home: 0.13,
+                    car: 0.19,
+                    business: 0.21
+                },
+                fees: {
+                    processing: 0.025,
+                    insurance: 0.006
+                }
+            },
+            colpatria: {
+                name: 'Colpatria',
+                rates: {
+                    personal: 0.23,
+                    home: 0.125,
+                    car: 0.17,
+                    business: 0.195
+                },
+                fees: {
+                    processing: 0.018,
+                    insurance: 0.0045
+                }
+            },
+            avcillas: {
+                name: 'Av Villas',
+                rates: {
+                    personal: 0.26,
+                    home: 0.14,
+                    car: 0.20,
+                    business: 0.22
+                },
+                fees: {
+                    processing: 0.022,
+                    insurance: 0.0055
+                }
+            },
+            popular: {
+                name: 'Banco Popular',
+                rates: {
+                    personal: 0.24,
+                    home: 0.12,
+                    car: 0.18,
+                    business: 0.20
+                },
+                fees: {
+                    processing: 0.02,
+                    insurance: 0.005
+                }
+            }
+        };
+
+        // Variables globales
+        let currentUser = null;
+        let userHistory = JSON.parse(localStorage.getItem('userHistory') || '[]');
+        let users = JSON.parse(localStorage.getItem('users') || '[]');
+        let currentSimulation = null;
+
+        // Funciones de navegación
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'history') {
+                loadUserHistory();
+            }
+        }
+
+        // Validación de formulario
+        function validateForm() {
+            let isValid = true;
+            
+            // Validar monto
+            const amount = document.getElementById('amount').value;
+            const amountError = document.getElementById('amountError');
+            if (!amount || amount < 100000 || amount > 500000000) {
+                amountError.textContent = 'El monto debe estar entre $100,000 y $500,000,000';
+                isValid = false;
+            } else {
+                amountError.textContent = '';
+            }
+            
+            // Validar plazo
+            const term = document.getElementById('term').value;
+            const termError = document.getElementById('termError');
+            if (!term || term < 6 || term > 360) {
+                termError.textContent = 'El plazo debe estar entre 6 y 360 meses';
+                isValid = false;
+            } else {
+                termError.textContent = '';
+            }
+            
+            // Validar ingresos
+            const income = document.getElementById('income').value;
+            const incomeError = document.getElementById('incomeError');
+            if (!income || income < 1000000) {
+                incomeError.textContent = 'Los ingresos deben ser mínimo $1,000,000';
+                isValid = false;
+            } else {
+                incomeError.textContent = '';
+            }
+            
+            return isValid;
+        }
+
+        // Cálculo de préstamo
+        function calculateLoan(principal, rate, term) {
+            const monthlyRate = rate / 12;
+            const monthlyPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, term)) / 
+                                 (Math.pow(1 + monthlyRate, term) - 1);
+            
+            const totalPayment = monthlyPayment * term;
+            const totalInterest = totalPayment - principal;
+            
+            return {
+                monthlyPayment: monthlyPayment,
+                totalPayment: totalPayment,
+                totalInterest: totalInterest
+            };
+        }
+
+        // Generar tabla de amortización
+        function generateAmortizationTable(principal, rate, term) {
+            const monthlyRate = rate / 12;
+            const monthlyPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, term)) / 
+                                 (Math.pow(1 + monthlyRate, term) - 1);
+            
+            let balance = principal;
+            const schedule = [];
+            
+            for (let month = 1; month <= term; month++) {
+                const interestPayment = balance * monthlyRate;
+                const principalPayment = monthlyPayment - interestPayment;
+                balance -= principalPayment;
+                
+                schedule.push({
+                    month: month,
+                    payment: monthlyPayment,
+                    principal: principalPayment,
+                    interest: interestPayment,
+                    balance: Math.max(0, balance)
+                });
+            }
+            
+            return schedule;
+        }
+
+        // Formatear números como moneda
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Simular préstamo
+        function simulateLoan(event) {
+            event.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            const formData = {
+                amount: parseFloat(document.getElementById('amount').value),
+                term: parseInt(document.getElementById('term').value),
+                loanType: document.getElementById('loanType').value,
+                income: parseFloat(document.getElementById('income').value)
+            };
+            
+            // Obtener bancos seleccionados
+            const selectedBanks = [];
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
+                selectedBanks.push(checkbox.value);
+            });
+            
+            if (selectedBanks.length === 0) {
+                alert('Debe seleccionar al menos un banco para comparar.');
+                return;
+            }
+            
+            // Mostrar loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultsSection').classList.remove('show');
+            
+            // Simular demora de API
+            setTimeout(() => {
+                const results = [];
+                
+                selectedBanks.forEach(bankId => {
+                    const bank = bankData[bankId];
+                    const rate = bank.rates[formData.loanType];
+                    const processingFee = formData.amount * bank.fees.processing;
+                    const insuranceFee = formData.amount * bank.fees.insurance;
+                    
+                    const loan = calculateLoan(formData.amount, rate, formData.term);
+                    
+                    results.push({
+                        bankName: bank.name,
+                        bankId: bankId,
+                        rate: rate,
+                        monthlyPayment: loan.monthlyPayment,
+                        totalPayment: loan.totalPayment,
+                        totalInterest: loan.totalInterest,
+                        processingFee: processingFee,
+                        insuranceFee: insuranceFee,
+                        totalCost: loan.totalPayment + processingFee + insuranceFee
+                    });
+                });
+                
+                // Ordenar por menor costo total
+                results.sort((a, b) => a.totalCost - b.totalCost);
+                
+                // Mostrar resultados
+                displayResults(results, formData);
+                
+                // Guardar simulación
+                currentSimulation = {
+                    date: new Date().toISOString(),
+                    formData: formData,
+                    results: results
+                };
+                
+                if (currentUser) {
+                    saveToHistory(currentSimulation);
+                }
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('resultsSection').classList.add('show');
+            }, 2000);
+        }
+
+        // Mostrar resultados
+        function displayResults(results, formData) {
+            const resultsDiv = document.getElementById('comparisonResults');
+            
+            let html = `
+                <h4>Comparación de Ofertas</h4>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Banco</th>
+                            <th>Tasa Anual</th>
+                            <th>Cuota Mensual</th>
+                            <th>Total Intereses</th>
+                            <th>Comisiones</th>
+                            <th>Costo Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            results.forEach((result, index) => {
+                const rowClass = index === 0 ? 'best-option' : '';
+                html += `
+                    <tr class="${rowClass}" onclick="showAmortization('${result.bankId}')">
+                        <td><strong>${result.bankName}</strong> ${index === 0 ? '⭐ Mejor opción' : ''}</td>
+                        <td>${(result.rate * 100).toFixed(2)}%</td>
+                        <td>${formatCurrency(result.monthlyPayment)}</td>
+                        <td>${formatCurrency(result.totalInterest)}</td>
+                        <td>${formatCurrency(result.processingFee + result.insuranceFee)}</td>
+                        <td><strong>${formatCurrency(result.totalCost)}</strong></td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            html += '<p><em>Haga clic en una fila para ver la tabla de amortización</em></p>';
+            
+            resultsDiv.innerHTML = html;
+        }
+
+        // Mostrar tabla de amortización
+        function showAmortization(bankId) {
+            if (!currentSimulation) return;
+            
+            const result = currentSimulation.results.find(r => r.bankId === bankId);
+            const bank = bankData[bankId];
+            const formData = currentSimulation.formData;
+            
+            const schedule = generateAmortizationTable(
+                formData.amount, 
+                bank.rates[formData.loanType], 
+                formData.term
+            );
+            
+            let html = `
+                <h5>Tabla de Amortización - ${bank.name}</h5>
+                <div class="amortization-table">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Mes</th>
+                                <th>Cuota</th>
+                                <th>Capital</th>
+                                <th>Interés</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            schedule.forEach(row => {
+                html += `
+                    <tr>
+                        <td>${row.month}</td>
+                        <td>${formatCurrency(row.payment)}</td>
+                        <td>${formatCurrency(row.principal)}</td>
+                        <td>${formatCurrency(row.interest)}</td>
+                        <td>${formatCurrency(row.balance)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            
+            document.getElementById('amortizationTable').innerHTML = html;
+        }
+
+        // Limpiar formulario
+        function clearForm() {
+            document.getElementById('loanForm').reset();
+            document.getElementById('resultsSection').classList.remove('show');
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+        }
+
+        // Funciones de autenticación
+        function login(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('userName').textContent = user.name;
+                document.getElementById('userInfo').classList.add('show');
+                showTab('simulator');
+                alert('¡Bienvenido, ' + user.name + '!');
+            } else {
+                alert('Credenciales incorrectas. Intente nuevamente.');
+            }
+        }
+
+        // Registro de usuario
+        function register(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Validaciones
+            if (password !== confirmPassword) {
+                alert('Las contraseñas no coinciden.');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('La contraseña debe tener al menos 6 caracteres.');
+                return;
+            }
+            
+            if (users.find(u => u.email === email)) {
+                alert('Ya existe un usuario con ese correo electrónico.');
+                return;
+            }
+            
+            // Crear usuario
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: password, // En producción, esto debería estar hasheado
+                registrationDate: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            alert('¡Registro exitoso! Ya puede iniciar sesión.');
+            showTab('login');
+        }
+
+        // Cerrar sesión
+        function logout() {
+            currentUser = null;
+            document.getElementById('userInfo').classList.remove('show');
+            showTab('simulator');
+            alert('Sesión cerrada exitosamente.');
+        }
+
+        // Guardar en historial
+        function saveToHistory(simulation) {
+            if (!currentUser) return;
+            
+            const historyItem = {
+                id: Date.now(),
+                userId: currentUser.id,
+                date: simulation.date,
+                formData: simulation.formData,
+                results: simulation.results
+            };
+            
+            userHistory.push(historyItem);
+            localStorage.setItem('userHistory', JSON.stringify(userHistory));
+        }
+
+        // Cargar historial de usuario
+        function loadUserHistory() {
+            const historyDiv = document.getElementById('historyContent');
+            
+            if (!currentUser) {
+                historyDiv.innerHTML = '<p>Debe iniciar sesión para ver su historial de simulaciones.</p>';
+                return;
+            }
+            
+            const userSimulations = userHistory.filter(h => h.userId === currentUser.id);
+            
+            if (userSimulations.length === 0) {
+                historyDiv.innerHTML = '<p>No tiene simulaciones guardadas.</p>';
+                return;
+            }
+            
+            let html = '<h3>Sus Simulaciones Anteriores</h3>';
+            
+            userSimulations.reverse().forEach(simulation => {
+                const date = new Date(simulation.date).toLocaleDateString('es-CO');
+                const bestOption = simulation.results[0];
+                
+                html += `
+                    <div class="history-item">
+                        <h4>Simulación del ${date}</h4>
+                        <p><strong>Monto:</strong> ${formatCurrency(simulation.formData.amount)}</p>
+                        <p><strong>Plazo:</strong> ${simulation.formData.term} meses</p>
+                        <p><strong>Tipo:</strong> ${simulation.formData.loanType}</p>
+                        <p><strong>Mejor opción:</strong> ${bestOption.bankName} - ${formatCurrency(bestOption.monthlyPayment)}/mes</p>
+                        <button class="btn btn-secondary" onclick="loadSimulation(${simulation.id})">Ver Detalles</button>
+                        <button class="btn btn-secondary" onclick="deleteSimulation(${simulation.id})">Eliminar</button>
+                    </div>
+                `;
+            });
+            
+            historyDiv.innerHTML = html;
+        }
+
+        // Cargar simulación anterior
+        function loadSimulation(simulationId) {
+            const simulation = userHistory.find(h => h.id === simulationId);
+            if (!simulation) return;
+            
+            // Cargar datos en el formulario
+            document.getElementById('amount').value = simulation.formData.amount;
+            document.getElementById('term').value = simulation.formData.term;
+            document.getElementById('loanType').value = simulation.formData.loanType;
+            document.getElementById('income').value = simulation.formData.income;
+            
+            // Mostrar resultados
+            currentSimulation = simulation;
+            displayResults(simulation.results, simulation.formData);
+            document.getElementById('resultsSection').classList.add('show');
+            
+            // Cambiar a pestaña de simulador
+            showTab('simulator');
+        }
+
+        // Eliminar simulación
+        function deleteSimulation(simulationId) {
+            if (confirm('¿Está seguro de que desea eliminar esta simulación?')) {
+                userHistory = userHistory.filter(h => h.id !== simulationId);
+                localStorage.setItem('userHistory', JSON.stringify(userHistory));
+                loadUserHistory();
+            }
+        }
+
+        // Exportar a PDF
+      async function exportToPDF() {
+    if (!currentSimulation) {
+        alert('No hay simulación para exportar.');
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const sim = currentSimulation;
+    const best = sim.results[0];
+    const date = new Date(sim.date).toLocaleDateString('es-CO');
+
+    doc.setFontSize(16);
+    doc.text('Simulación de Préstamo - FinanTest', 20, 20);
+
+    doc.setFontSize(12);
+    doc.text(`Fecha: ${date}`, 20, 30);
+    doc.text(`Monto solicitado: ${formatCurrency(sim.formData.amount)}`, 20, 40);
+    doc.text(`Plazo: ${sim.formData.term} meses`, 20, 50);
+    doc.text(`Tipo de préstamo: ${sim.formData.loanType}`, 20, 60);
+
+    doc.text(`\nMejor opción:`, 20, 75);
+    doc.text(`Banco: ${best.bankName}`, 20, 85);
+    doc.text(`Tasa de interés: ${(best.rate * 100).toFixed(2)}%`, 20, 95);
+    doc.text(`Cuota mensual: ${formatCurrency(best.monthlyPayment)}`, 20, 105);
+    doc.text(`Costo total: ${formatCurrency(best.totalCost)}`, 20, 115);
+
+    doc.setFontSize(10);
+    doc.text('Este documento es una simulación orientativa y no representa un compromiso real de préstamo.', 20, 140);
+
+    doc.save('simulacion_finantest.pdf');
+}
+
+        
+        // Enviar por email
+        function sendByEmail() {
+            if (!currentSimulation) {
+                alert('No hay simulación para enviar.');
+                return;
+            }
+            
+            const email = prompt('Ingrese la dirección de correo electrónico:');
+            if (email && validateEmail(email)) {
+                alert('Simulando envío de correo a: ' + email + '\n\n(En un sistema real, aquí se enviaría el PDF por correo electrónico)');
+            } else if (email) {
+                alert('Dirección de correo inválida.');
+            }
+        }
+
+        // Validar email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Función para simular actualización de tasas (API)
+        function updateRates() {
+            // Simular actualización desde APIs bancarias
+            console.log('Actualizando tasas desde APIs bancarias...');
+            
+            // En un sistema real, aquí se haría una llamada a las APIs de los bancos
+            Object.keys(bankData).forEach(bankId => {
+                const bank = bankData[bankId];
+                // Simular pequeña variación en las tasas
+                Object.keys(bank.rates).forEach(loanType => {
+                    const variation = (Math.random() - 0.5) * 0.01; // Variación de ±0.5%
+                    bank.rates[loanType] = Math.max(0.08, bank.rates[loanType] + variation);
+                });
+            });
+            
+            console.log('Tasas actualizadas exitosamente');
+        }
+
+        // Función para mostrar estadísticas (para administradores)
+        function showStatistics() {
+            const totalSimulations = userHistory.length;
+            const totalUsers = users.length;
+            const avgLoanAmount = userHistory.reduce((sum, sim) => sum + sim.formData.amount, 0) / totalSimulations || 0;
+            
+            alert(`Estadísticas del Sistema:
+            
+Usuarios registrados: ${totalUsers}
+Total simulaciones: ${totalSimulations}
+Monto promedio simulado: ${formatCurrency(avgLoanAmount)}
+            
+(Esta sería una función para administradores)`);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Asignar eventos a formularios
+            document.getElementById('loanForm').addEventListener('submit', simulateLoan);
+            document.getElementById('loginForm').addEventListener('submit', login);
+            document.getElementById('registerForm').addEventListener('submit', register);
+            
+            // Cargar datos guardados
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userInfo').classList.add('show');
+            }
+            
+            // Actualizar tasas cada 5 minutos (simulado)
+            setInterval(updateRates, 300000);
+            
+            // Validación en tiempo real
+            document.getElementById('amount').addEventListener('input', function() {
+                const value = this.value;
+                const error = document.getElementById('amountError');
+                if (value && (value < 100000 || value > 500000000)) {
+                    error.textContent = 'El monto debe estar entre $100,000 y $500,000,000';
+                } else {
+                    error.textContent = '';
+                }
+            });
+            
+            document.getElementById('term').addEventListener('input', function() {
+                const value = this.value;
+                const error = document.getElementById('termError');
+                if (value && (value < 6 || value > 360)) {
+                    error.textContent = 'El plazo debe estar entre 6 y 360 meses';
+                } else {
+                    error.textContent = '';
+                }
+            });
+            
+            document.getElementById('income').addEventListener('input', function() {
+                const value = this.value;
+                const error = document.getElementById('incomeError');
+                if (value && value < 1000000) {
+                    error.textContent = 'Los ingresos deben ser mínimo $1,000,000';
+                } else {
+                    error.textContent = '';
+                }
+            });
+        });
+
+        // Función de ayuda para mostrar información
+        function showHelp() {
+            alert(`Ayuda del Sistema de Simulación de Préstamos:
+
+1. Ingrese el monto que desea solicitar (entre $100,000 y $500,000,000)
+2. Seleccione el plazo en meses (entre 6 y 360 meses)
+3. Escoja el tipo de préstamo que necesita
+4. Ingrese sus ingresos mensuales
+5. Seleccione los bancos que desea comparar
+6. Haga clic en "Simular Préstamo"
+
+El sistema le mostrará:
+- Comparación de cuotas mensuales
+- Total de intereses a pagar
+- Comisiones y seguros
+- Costo total del préstamo
+- Tabla de amortización detallada
+
+Para mejores funcionalidades, regístrese en el sistema.`);
+        }
+
+        // Agregar botón de ayuda al header
+        document.querySelector('.header').innerHTML += `
+            <div style="text-align: center; margin-top: 15px;">
+                <button class="btn btn-secondary" onclick="showHelp()">❓ Ayuda</button>
+                <button class="btn btn-secondary" onclick="showStatistics()">📊 Estadísticas</button>
+            </div>
+        `;
+
+        // Función para mostrar tips financieros
+        function showFinancialTips() {
+
+            
+            const randomTip = tips[Math.floor(Math.random() * tips.length)];
+            
+            // Mostrar tip en la parte inferior
+            const tipDiv = document.createElement('div');
+            tipDiv.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #28a745, #20c997);
+                color: white;
+                padding: 15px;
+                border-radius: 10px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                max-width: 300px;
+                z-index: 1000;
+                animation: slideIn 0.5s ease;
+            `;
+            tipDiv.innerHTML = `
+                ${randomTip}
+                <button onclick="this.parentElement.remove()" style="float: right; background: none; border: none; color: white; font-size: 18px; cursor: pointer;">×</button>
+            `;
+            
+            document.body.appendChild(tipDiv);
+            
+            // Auto-remove después de 10 segundos
+            setTimeout(() => {
+                if (tipDiv.parentElement) {
+                    tipDiv.remove();
+                }
+            }, 10000);
+        }
+
+        // Mostrar tips cada 30 segundos
+        setInterval(showFinancialTips, 30000);
+
+        // CSS para animación de tips
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        console.log('Sistema Simulador de Préstamos Bancarios v1.0 - Listo para usar');
+        console.log('Desarrollado según especificaciones IEEE 830-1998');
+    </script>
+</body>
+</div>
+{% endblock %}
